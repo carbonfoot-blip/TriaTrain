@@ -359,41 +359,55 @@ export const GarminSyncModal: React.FC<GarminSyncModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-md overflow-y-auto">
-      <div className="relative w-full max-w-3xl bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden my-4 sm:my-8">
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/75 backdrop-blur-md"
+      onClick={onClose}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-3xl bg-[#131A26] border-t sm:border border-[#222D3E] rounded-t-[24px] sm:rounded-[20px] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col pb-[env(safe-area-inset-bottom)] animate-sheet-up"
+      >
+        {/* Mobile Drag Handle */}
+        <div className="pt-2.5 pb-1 bg-[#131A26] flex justify-center sm:hidden shrink-0">
+          <div className="w-10 h-1 bg-[#222D3E] rounded-full" />
+        </div>
+
         {/* Header */}
-        <div className="p-4 sm:p-5 bg-gradient-to-r from-cyan-950/60 via-slate-900 to-emerald-950/40 border-b border-slate-800 flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="p-2 sm:p-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-400 shadow-inner">
-              <Watch className="w-5 h-5 sm:w-6 sm:h-6" />
+        <div className="p-4 sm:p-5 bg-[#131A26] border-b border-[#222D3E] flex items-center justify-between shrink-0">
+          <div className="flex items-center space-x-3 min-w-0">
+            <div className="w-10 h-10 rounded-2xl bg-[#F97316]/15 border border-[#F97316]/35 text-[#FF7A1A] flex items-center justify-center shrink-0">
+              <Watch className="w-5 h-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center space-x-2">
-                <h2 className="text-sm sm:text-lg font-extrabold text-white">
+                <h2 className="text-sm sm:text-lg font-extrabold text-[#F8FAFC] truncate">
                   {isStartupPrompt
-                    ? 'Importer vos entraînements récents ?'
-                    : 'Montre Garmin / COROS & Cloud'}
+                    ? 'Importer vos entraînements ?'
+                    : 'Montre · Upload & Download'}
                 </h2>
-                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800 hidden sm:inline">
-                  Intervals.icu Connecté
+                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-[#10B981]/15 text-[#10B981] border border-[#10B981]/30 hidden sm:inline">
+                  Sync
                 </span>
               </div>
-              <p className="text-[11px] sm:text-xs text-slate-400">
+              <p className="text-[11px] sm:text-xs text-[#94A3B8] truncate">
                 {isStartupPrompt
-                  ? "Récupérez vos résultats du jour (ou d'une autre date) dès l'ouverture"
-                  : 'Poussez vos séances vers la montre, importez vos sorties ou synchronisez iPhone ↔ PC'}
+                  ? "Récupérez vos sorties récentes dès l'ouverture"
+                  : 'Envoi montre (FIT/ZWO/Intervals), import sorties & Cloud iPhone ↔ PC'}
               </p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition"
+            className="w-10 h-10 rounded-xl bg-[#0E1420] border border-[#222D3E] text-[#94A3B8] hover:text-[#F8FAFC] flex items-center justify-center shrink-0 transition"
             title="Fermer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
+
+        {/* Scrollable inner wrapper so the bottom sheet scrolls cleanly on iPhone */}
+        <div className="overflow-y-auto flex-1">
 
         {/* Startup Welcome Prompt Banner */}
         {isStartupPrompt && (
@@ -1100,20 +1114,21 @@ export const GarminSyncModal: React.FC<GarminSyncModalProps> = ({
             </>
           )}
         </div>
+        </div>
 
         {/* Footer */}
-        <div className="p-4 bg-slate-900 border-t border-slate-800 flex items-center justify-between">
-          <div className="flex items-center space-x-1.5 text-[11px] text-slate-400">
-            <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="p-4 bg-[#131A26] border-t border-[#222D3E] flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center space-x-1.5 text-[11px] text-[#94A3B8] min-w-0">
+            <ShieldCheck className="w-4 h-4 text-[#10B981] shrink-0" />
             <span className="truncate">
-              Compatible Garmin (Forerunner, Fenix, Epix) & COROS.
+              Garmin (Forerunner, Fenix, Epix) & COROS
             </span>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg transition"
+            className="min-h-[44px] px-4 py-2 bg-[#0E1420] hover:bg-[#192232] border border-[#222D3E] text-[#F8FAFC] text-xs font-semibold rounded-xl transition shrink-0"
           >
             Fermer
           </button>

@@ -50,6 +50,7 @@ interface ProfileSettingsProps {
   onSaveProfile: (profile: AthleteProfile) => void;
   onRestoreCloudSnapshot?: (snapshot: TriaTrainCloudSnapshot) => void;
   onOpenOnboarding?: () => void;
+  embedded?: boolean;
 }
 
 export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
@@ -62,6 +63,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
   onSaveProfile,
   onRestoreCloudSnapshot,
   onOpenOnboarding,
+  embedded = false,
 }) => {
   const [activeSection, setActiveSection] = useState<ProfileTabSection>(initialSection);
   const [profile, setProfile] = useState<AthleteProfile>(initialProfile);
@@ -78,16 +80,16 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
   );
 
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen || embedded) {
       setProfile(initialProfile);
       setGarminConfig(loadGarminConfig());
       setActiveSection(initialSection);
       setCloudMsg(null);
       setLastCloudSync(getLastCloudSyncTimestamp());
     }
-  }, [isOpen, initialProfile, initialSection]);
+  }, [isOpen, embedded, initialProfile, initialSection]);
 
-  if (!isOpen) return null;
+  if (!isOpen && !embedded) return null;
 
   const parseNumberInput = (val: string): number => {
     if (val === '') return 0;
@@ -167,8 +169,8 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
     setSaveToast(true);
     setTimeout(() => {
       setSaveToast(false);
-      onClose();
-    }, 350);
+      if (!embedded) onClose();
+    }, 800);
   };
 
   const handleCloudPush = async () => {
@@ -279,41 +281,68 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
   const isIntervalsConfigured = Boolean(garminConfig.intervalsApiKey.trim());
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
-      <div className="relative w-full max-w-2xl bg-slate-900 border-t sm:border border-slate-700/80 rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+    <div
+      className={
+        embedded
+          ? 'animate-fadeIn space-y-5'
+          : 'fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/75 backdrop-blur-md overflow-y-auto'
+      }
+    >
+      {embedded && (
+        <div className="hidden lg:flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#F8FAFC]">
+              Profil & Paramètres
+            </h1>
+            <p className="text-xs text-[#94A3B8] mt-0.5">
+              Objectif de course, zones physiologiques, semaine type et synchronisation Cloud
+            </p>
+          </div>
+        </div>
+      )}
+
+      <div
+        className={
+          embedded
+            ? 'w-full tt-card overflow-hidden flex flex-col'
+            : 'relative w-full max-w-2xl bg-[#131A26] border-t sm:border border-[#222D3E] rounded-t-[24px] sm:rounded-[20px] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col animate-sheet-up'
+        }
+      >
         {/* Header */}
-        <div className="p-4 sm:p-5 bg-slate-900 border-b border-slate-800 flex items-center justify-between shrink-0">
-          <div className="flex items-center space-x-2.5">
-            <div className="p-2 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400">
+        <div className="p-4 sm:p-5 bg-[#131A26] border-b border-[#222D3E] flex items-center justify-between shrink-0">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 rounded-2xl bg-[#F97316]/15 border border-[#F97316]/30 text-[#FF7A1A] flex items-center justify-center shrink-0">
               <User className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm sm:text-base font-bold text-white">
-                Profil, Réglages & Connexions Cloud
+              <h3 className="text-sm sm:text-base font-bold text-[#F8FAFC]">
+                {profile.name || 'Athlète TriaTrain'}
               </h3>
-              <p className="text-[11px] text-slate-400">
-                Tout votre setup centralisé (Objectif, Allures, Montre Garmin & Sync iPhone ↔ PC)
+              <p className="text-xs text-[#94A3B8]">
+                Objectif, allures, semaine type & sync Cloud
               </p>
             </div>
           </div>
 
-          <button
-            onClick={onClose}
-            className="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          {!embedded && (
+            <button
+              onClick={onClose}
+              className="w-10 h-10 rounded-xl bg-[#0E1420] border border-[#222D3E] text-[#94A3B8] hover:text-[#F8FAFC] flex items-center justify-center transition"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
         </div>
 
-        {/* Section Navigation Tabs (Mobile-Friendly 4 Tabs) */}
-        <div className="grid grid-cols-4 gap-1 p-2 bg-slate-950/90 border-b border-slate-800 shrink-0">
+        {/* Section Navigation Tabs (Mobile-Friendly 4 Tabs >= 44px) */}
+        <div className="grid grid-cols-4 gap-1.5 p-2 bg-[#0E1420] border-b border-[#222D3E] shrink-0">
           <button
             type="button"
             onClick={() => setActiveSection('objective')}
-            className={`py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex flex-col sm:flex-row items-center justify-center sm:space-x-1.5 ${
+            className={`min-h-[44px] py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex flex-col sm:flex-row items-center justify-center sm:space-x-1.5 ${
               activeSection === 'objective'
-                ? 'bg-cyan-500 text-slate-950 shadow-sm'
-                : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                ? 'bg-[#F97316] text-[#0B0F17] shadow-sm'
+                : 'text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#131A26]'
             }`}
           >
             <Layers className="w-3.5 h-3.5 mb-0.5 sm:mb-0" />
@@ -323,42 +352,42 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
           <button
             type="button"
             onClick={() => setActiveSection('physio')}
-            className={`py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex flex-col sm:flex-row items-center justify-center sm:space-x-1.5 ${
+            className={`min-h-[44px] py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex flex-col sm:flex-row items-center justify-center sm:space-x-1.5 ${
               activeSection === 'physio'
-                ? 'bg-emerald-500 text-slate-950 shadow-sm'
-                : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                ? 'bg-[#10B981] text-[#0B0F17] shadow-sm'
+                : 'text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#131A26]'
             }`}
           >
             <Heart className="w-3.5 h-3.5 mb-0.5 sm:mb-0" />
-            <span>FC & Allures</span>
+            <span>Zones</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveSection('schedule')}
-            className={`py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex flex-col sm:flex-row items-center justify-center sm:space-x-1.5 ${
+            className={`min-h-[44px] py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex flex-col sm:flex-row items-center justify-center sm:space-x-1.5 ${
               activeSection === 'schedule'
-                ? 'bg-amber-500 text-slate-950 shadow-sm'
-                : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                ? 'bg-[#06B6D4] text-[#0B0F17] shadow-sm'
+                : 'text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#131A26]'
             }`}
           >
             <Calendar className="w-3.5 h-3.5 mb-0.5 sm:mb-0" />
-            <span>Semaine Type</span>
+            <span>Semaine</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveSection('connections')}
-            className={`relative py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex flex-col sm:flex-row items-center justify-center sm:space-x-1.5 ${
+            className={`relative min-h-[44px] py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex flex-col sm:flex-row items-center justify-center sm:space-x-1.5 ${
               activeSection === 'connections'
-                ? 'bg-purple-500 text-slate-950 shadow-sm'
-                : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                ? 'bg-[#8B5CF6] text-white shadow-sm'
+                : 'text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#131A26]'
             }`}
           >
             <Watch className="w-3.5 h-3.5 mb-0.5 sm:mb-0" />
-            <span>Montre & Cloud</span>
+            <span>Cloud</span>
             {isIntervalsConfigured && (
-              <span className="w-2 h-2 rounded-full bg-emerald-400 absolute top-1.5 right-2" />
+              <span className="w-2 h-2 rounded-full bg-[#10B981] absolute top-1.5 right-2" />
             )}
           </button>
         </div>
@@ -1211,32 +1240,40 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-4 bg-slate-900 border-t border-slate-800 flex items-center justify-between shrink-0">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-lg transition"
-          >
-            Fermer
-          </button>
+        <div className="p-4 bg-[#131A26] border-t border-[#222D3E] flex items-center justify-between gap-3 shrink-0">
+          {!embedded ? (
+            <button
+              onClick={onClose}
+              className="min-h-[44px] px-4 py-2 bg-[#0E1420] hover:bg-[#192232] border border-[#222D3E] text-[#94A3B8] text-xs font-semibold rounded-xl transition"
+            >
+              Fermer
+            </button>
+          ) : (
+            <span className="text-xs text-[#94A3B8]">
+              {saveToast ? '✓ Modifications enregistrées' : 'Les séances faites sont conservées'}
+            </span>
+          )}
 
           {activeSection === 'connections' ? (
             <button
               onClick={() => {
                 saveGarminConfig(garminConfig);
-                onClose();
+                setSaveToast(true);
+                setTimeout(() => setSaveToast(false), 1200);
+                if (!embedded) onClose();
               }}
-              className="flex items-center space-x-1.5 px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg shadow-lg shadow-emerald-600/30 transition"
+              className="min-h-[44px] flex items-center space-x-1.5 px-5 py-2 bg-[#10B981] hover:brightness-110 text-[#0B0F17] text-xs font-extrabold rounded-xl transition"
             >
               <CheckCircle2 className="w-4 h-4" />
-              <span>Valider les connexions</span>
+              <span>{saveToast ? 'Validé !' : 'Valider les connexions'}</span>
             </button>
           ) : (
             <button
               onClick={handleSave}
-              className="flex items-center space-x-1.5 px-5 py-2 bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold rounded-lg shadow-lg shadow-cyan-600/30 transition"
+              className="min-h-[44px] flex items-center space-x-1.5 px-5 py-2 bg-[#F97316] hover:bg-[#FF7A1A] text-[#0B0F17] text-xs font-extrabold rounded-xl shadow-accent-glow transition"
             >
               <Save className="w-4 h-4" />
-              <span>{saveToast ? 'Sauvegardé !' : 'Enregistrer (conserve les séances faites)'}</span>
+              <span>{saveToast ? 'Sauvegardé !' : 'Enregistrer'}</span>
             </button>
           )}
         </div>

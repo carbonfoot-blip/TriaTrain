@@ -1,5 +1,5 @@
 import React from 'react';
-import { Layers, Calendar, ArrowRight, Clock, MapPin, CheckCircle, Flame, Shield } from 'lucide-react';
+import { ArrowRight, Clock, MapPin, CheckCircle2 } from 'lucide-react';
 import { TrainingPlan, TrainingPhase } from '../types/triathlon';
 
 interface PlanOverviewProps {
@@ -17,33 +17,28 @@ export const PlanOverview: React.FC<PlanOverviewProps> = ({
     switch (phase) {
       case 'base':
         return {
-          badge: 'bg-cyan-950 text-cyan-300 border-cyan-800',
-          name: 'Base / Aérobie',
-          border: 'border-cyan-500/30',
+          badge: 'bg-[#06B6D4]/15 text-[#06B6D4] border-[#06B6D4]/30',
+          name: 'Base',
         };
       case 'build':
         return {
-          badge: 'bg-amber-950 text-amber-300 border-amber-800',
-          name: 'Build / Seuil',
-          border: 'border-amber-500/30',
+          badge: 'bg-[#F97316]/15 text-[#FF7A1A] border-[#F97316]/30',
+          name: 'Build',
         };
       case 'peak':
         return {
-          badge: 'bg-rose-950 text-rose-300 border-rose-800',
-          name: 'Peak / Spécifique',
-          border: 'border-rose-500/30',
+          badge: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
+          name: 'Peak',
         };
       case 'taper':
         return {
-          badge: 'bg-purple-950 text-purple-300 border-purple-800',
-          name: 'Affûtage (Taper)',
-          border: 'border-purple-500/30',
+          badge: 'bg-[#8B5CF6]/15 text-[#A78BFA] border-[#8B5CF6]/30',
+          name: 'Affûtage',
         };
       case 'race_week':
         return {
-          badge: 'bg-emerald-950 text-emerald-300 border-emerald-800 font-bold',
-          name: 'Semaine de Course',
-          border: 'border-emerald-500/50',
+          badge: 'bg-[#10B981]/15 text-[#10B981] border-[#10B981]/30',
+          name: 'Course',
         };
     }
   };
@@ -54,50 +49,22 @@ export const PlanOverview: React.FC<PlanOverviewProps> = ({
     return `${h}h${m < 10 ? '0' : ''}${m}`;
   };
 
-  // Find max weekly minutes to scale volume bars
   const maxWeeklyMinutes = Math.max(...plan.weeks.map((w) => w.totalDurationMinutes), 60);
 
   return (
-    <div className="space-y-6">
-      {/* Overview Banner */}
-      <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900 to-amber-950/30 border border-slate-800 shadow-xl space-y-3">
-        <div className="flex items-center space-x-3">
-          <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400">
-            <Layers className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="text-xl font-bold text-white tracking-tight">
-              Périodisation Globale du Plan ({plan.totalWeeks} Semaines)
-            </h2>
-            <p className="text-xs text-slate-400">
-              Progression scientifique : de la construction aérobie jusqu'à l'affûtage pour votre Triathlon {plan.raceDistance.toUpperCase()}
-            </p>
-          </div>
-        </div>
-
-        {/* Phase Legend */}
-        <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-800/80">
-          {[
-            { phase: 'base', label: '1. Fondation (Z2 & Volume)' },
-            { phase: 'build', label: '2. Développement (Seuil & Briques)' },
-            { phase: 'peak', label: '3. Spécifique (Allures Course)' },
-            { phase: 'taper', label: '4. Affûtage (Fraîcheur)' },
-            { phase: 'race_week', label: '5. Semaine de Course 🏆' },
-          ].map((item) => {
-            const style = getPhaseBadge(item.phase as TrainingPhase);
-            return (
-              <span
-                key={item.phase}
-                className={`text-[11px] px-2.5 py-1 rounded-lg border font-medium ${style.badge}`}
-              >
-                {item.label}
-              </span>
-            );
-          })}
+    <div className="space-y-4">
+      <div className="flex items-center justify-between px-1">
+        <div>
+          <h2 className="text-base font-bold text-[#F8FAFC]">
+            Périodisation ({plan.totalWeeks} semaines)
+          </h2>
+          <p className="text-xs text-[#94A3B8]">
+            Cliquez sur une semaine pour ouvrir son programme
+          </p>
         </div>
       </div>
 
-      {/* Week-by-week Timeline */}
+      {/* Responsive 1 / 2 / 3 Column Card Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {plan.weeks.map((week, idx) => {
           const phaseStyle = getPhaseBadge(week.phase);
@@ -107,80 +74,71 @@ export const PlanOverview: React.FC<PlanOverviewProps> = ({
           const volumePct = Math.round((week.totalDurationMinutes / maxWeeklyMinutes) * 100);
 
           return (
-            <div
+            <button
               key={week.weekNumber}
+              type="button"
               onClick={() => onSelectWeek(idx)}
-              className={`cursor-pointer rounded-2xl p-4.5 border transition-all relative overflow-hidden flex flex-col justify-between space-y-4 ${
-                isCurrent
-                  ? 'bg-slate-900 border-cyan-500 shadow-lg shadow-cyan-500/10 ring-1 ring-cyan-500'
-                  : 'bg-slate-900/60 border-slate-800 hover:bg-slate-900 hover:border-slate-700'
+              className={`group text-left tt-card-interactive p-4 sm:p-5 flex flex-col justify-between space-y-4 ${
+                isCurrent ? 'ring-1 ring-[#F97316] border-[#F97316]/60' : ''
               }`}
             >
-              {/* Card Header */}
-              <div>
-                <div className="flex items-center justify-between mb-2">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center space-x-2">
-                    <span className="text-sm font-extrabold text-white font-mono">
+                    <span className="text-base font-black text-[#F8FAFC] tabular-nums">
                       Semaine {week.weekNumber}
                     </span>
                     {isCurrent && (
-                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-cyan-500 text-slate-950 font-bold uppercase">
-                        En cours
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#F97316] text-[#0B0F17] font-extrabold uppercase">
+                        Actuelle
                       </span>
                     )}
                   </div>
-                  <span className={`text-[10px] px-2 py-0.5 rounded border uppercase font-semibold ${phaseStyle.badge}`}>
+                  <span
+                    className={`text-[10px] px-2 py-0.5 rounded-full border uppercase font-bold ${phaseStyle.badge}`}
+                  >
                     {phaseStyle.name}
                   </span>
                 </div>
 
-                <p className="text-xs font-semibold text-slate-200 line-clamp-1">{week.phaseTitle}</p>
-                <p className="text-[11px] text-slate-400 mt-1 line-clamp-2 leading-relaxed">
-                  {week.phaseDescription}
-                </p>
+                <p className="text-xs font-semibold text-[#F8FAFC] truncate">{week.phaseTitle}</p>
+                <p className="text-[11px] text-[#94A3B8] line-clamp-2">{week.phaseDescription}</p>
               </div>
 
-              {/* Volume Bar & KPIs */}
-              <div className="space-y-2 pt-2 border-t border-slate-800/80">
-                <div className="flex items-center justify-between text-xs text-slate-300 font-mono">
-                  <span className="flex items-center space-x-1">
-                    <Clock className="w-3.5 h-3.5 text-cyan-400" />
+              <div className="space-y-2.5 pt-2 border-t border-[#222D3E]">
+                <div className="flex items-center justify-between text-xs text-[#94A3B8] font-mono tabular-nums">
+                  <span className="flex items-center space-x-1 text-[#F8FAFC]">
+                    <Clock className="w-3.5 h-3.5 text-[#06B6D4]" />
                     <span>{formatHours(week.totalDurationMinutes)}</span>
                   </span>
                   <span className="flex items-center space-x-1">
-                    <MapPin className="w-3.5 h-3.5 text-amber-400" />
+                    <MapPin className="w-3.5 h-3.5 text-[#F97316]" />
                     <span>{week.totalDistanceKm} km</span>
                   </span>
-                  <span className="flex items-center space-x-1 text-emerald-400">
-                    <CheckCircle className="w-3.5 h-3.5" />
-                    <span>{completedWorkouts.length}/{activeWorkouts.length}</span>
+                  <span className="flex items-center space-x-1 text-[#10B981]">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>
+                      {completedWorkouts.length}/{activeWorkouts.length}
+                    </span>
                   </span>
                 </div>
 
-                {/* Progress bar of volume */}
-                <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden flex">
+                <div className="w-full h-1.5 bg-[#0E1420] rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-cyan-500 to-amber-500 rounded-full"
+                    className="h-full bg-gradient-to-r from-[#F97316] to-[#FF7A1A] rounded-full"
                     style={{ width: `${volumePct}%` }}
                   />
                 </div>
-              </div>
 
-              {/* Sport pills */}
-              <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1">
-                <div className="flex space-x-1 font-mono">
-                  <span>🏊 {week.workouts.filter(w => w.sport === 'swim').length}</span>
-                  <span>🚴 {week.workouts.filter(w => w.sport === 'bike').length}</span>
-                  <span>🏃 {week.workouts.filter(w => w.sport === 'run').length}</span>
-                  <span>⚡ {week.workouts.filter(w => w.sport === 'brick').length}</span>
+                <div className="flex items-center justify-between text-[11px] text-[#94A3B8] pt-0.5">
+                  <span className="font-mono">{week.startDate}</span>
+                  <span className="inline-flex items-center space-x-1 text-[#FF7A1A] font-semibold group-hover:translate-x-0.5 transition">
+                    <span>Ouvrir</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
                 </div>
-
-                <span className="flex items-center space-x-1 text-cyan-400 text-xs font-semibold group-hover:translate-x-0.5 transition">
-                  <span>Ouvrir</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </span>
               </div>
-            </div>
+            </button>
           );
         })}
       </div>

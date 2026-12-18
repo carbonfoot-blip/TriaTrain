@@ -26,11 +26,10 @@ import {
   pushStateToIntervalsCloud,
   TriaTrainCloudSnapshot,
 } from './utils/cloudSync';
-import { Navbar } from './components/Navbar';
+import { Navbar, AppTab } from './components/Navbar';
 import { Dashboard } from './components/Dashboard';
-import { PlanOverview } from './components/PlanOverview';
-import { ZonesCenter } from './components/ZonesCenter';
-import { BeginnerToolkit } from './components/BeginnerToolkit';
+import { BilanView } from './components/BilanView';
+import { StatsView } from './components/StatsView';
 import { WorkoutModal } from './components/WorkoutModal';
 import { OnboardingModal } from './components/OnboardingModal';
 import { ProfileSettings, ProfileTabSection } from './components/ProfileSettings';
@@ -38,7 +37,6 @@ import { WeeklyScheduleModal } from './components/WeeklyScheduleModal';
 import { GarminSyncModal } from './components/GarminSyncModal';
 import { WeeklyCoachAnalysisModal } from './components/WeeklyCoachAnalysisModal';
 import { WhatsNewModal } from './components/WhatsNewModal';
-import { Sparkles, Cloud, Brain } from 'lucide-react';
 
 function getLocalTodayIso(): string {
   const now = new Date();
@@ -136,15 +134,12 @@ export const App: React.FC = () => {
   });
 
   // 3. UI Navigation State (ouvre automatiquement sur la semaine en cours !)
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'plan' | 'zones' | 'toolkit'>(
-    'dashboard'
-  );
+  const [activeTab, setActiveTab] = useState<AppTab>('home');
   const [currentWeekIndex, setCurrentWeekIndex] = useState<number>(() =>
     resolveCurrentWeekIndex(plan)
   );
   const [selectedWorkout, setSelectedWorkout] = useState<Workout | null>(null);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(false);
-  const [isProfileOpen, setIsProfileOpen] = useState<boolean>(false);
   const [profileInitialSection, setProfileInitialSection] =
     useState<ProfileTabSection>('objective');
   const [isWeeklyScheduleOpen, setIsWeeklyScheduleOpen] = useState<boolean>(false);
@@ -690,114 +685,103 @@ export const App: React.FC = () => {
     triggerBackgroundCloudPush(updatedProfile, shiftedPlan, activeWeekIdx);
   };
 
+  const currentWeek = plan.weeks[currentWeekIndex] || plan.weeks[0];
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col selection:bg-cyan-500 selection:text-white pb-16 md:pb-0">
-      {/* Top Navigation */}
+    <div className="min-h-screen bg-[#0B0F17] text-[#F8FAFC] flex flex-col selection:bg-[#F97316] selection:text-white overflow-x-hidden">
+      {/* 5-Button Navigation: Fixed Left Sidebar (PC >= 1024px) & Fixed Bottom Bar (iPhone) */}
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         profile={profile}
         plan={plan}
+        currentWeekNumber={currentWeek?.weekNumber || 1}
         onOpenOnboarding={() => setIsOnboardingOpen(true)}
-        onOpenProfile={() => {
-          setProfileInitialSection('objective');
-          setIsProfileOpen(true);
-        }}
         onOpenGarminSync={() => {
           setIsStartupImportPrompt(false);
           setIsGarminSyncOpen(true);
         }}
         onOpenWhatsNew={() => setIsWhatsNewOpen(true)}
+        onOpenWeeklySchedule={() => {
+          setProfileInitialSection('schedule');
+          setActiveTab('profile');
+        }}
       />
 
-      {/* Main View Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
-        {activeTab === 'dashboard' && (
-          <Dashboard
-            plan={plan}
-            profile={profile}
-            currentWeekIndex={currentWeekIndex}
-            setCurrentWeekIndex={setCurrentWeekIndex}
-            onSelectWorkout={(wo) => setSelectedWorkout(wo)}
-            onToggleWorkoutStatus={handleToggleWorkoutStatus}
-            onOpenOnboarding={() => setIsOnboardingOpen(true)}
-            onOpenWeeklySchedule={() => {
-              setProfileInitialSection('schedule');
-              setIsProfileOpen(true);
-            }}
-            onOpenGarminSync={() => {
-              setIsStartupImportPrompt(false);
-              setIsGarminSyncOpen(true);
-            }}
-            onOpenCoachAnalysis={() => {
-              setIsMondayCoachAutoPrompt(false);
-              setIsCoachAnalysisOpen(true);
-            }}
-            onSwapWorkouts={handleSwapWorkouts}
-            onAddWorkoutToDay={handleAddWorkoutToDay}
-            onDeleteWorkout={handleDeleteWorkout}
-            onShiftPlanStartDate={handleShiftPlanStartDate}
-          />
-        )}
-
-        {activeTab === 'plan' && (
-          <PlanOverview
-            plan={plan}
-            currentWeekIndex={currentWeekIndex}
-            onSelectWeek={(weekIdx) => {
-              setCurrentWeekIndex(weekIdx);
-              setActiveTab('dashboard');
-            }}
-          />
-        )}
-
-        {activeTab === 'zones' && <ZonesCenter profile={profile} />}
-
-        {activeTab === 'toolkit' && <BeginnerToolkit profile={profile} />}
-      </main>
-
-      {/* Footer */}
-      <footer className="border-t border-slate-900 bg-slate-950/80 py-6 mt-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <div className="flex items-center space-x-2">
-            <span className="font-bold text-slate-300">TriaTrain</span>
-            <span>•</span>
-            <span>Programme d'entraînement Triathlon Personnalisé</span>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <button
-              onClick={() => {
-                setIsMondayCoachAutoPrompt(false);
-                setIsCoachAnalysisOpen(true);
+      {/* Main View Container: centered max-w-[1200px], sidebar offset on PC, safe bottom padding on iPhone */}
+      <div className="flex-1 lg:pl-64">
+        <main className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 lg:pt-8 pb-28 lg:pb-10">
+          {activeTab === 'home' && (
+            <Dashboard
+              plan={plan}
+              profile={profile}
+              currentWeekIndex={currentWeekIndex}
+              setCurrentWeekIndex={setCurrentWeekIndex}
+              onSelectWorkout={(wo) => setSelectedWorkout(wo)}
+              onToggleWorkoutStatus={handleToggleWorkoutStatus}
+              onOpenOnboarding={() => setIsOnboardingOpen(true)}
+              onOpenWeeklySchedule={() => {
+                setProfileInitialSection('schedule');
+                setActiveTab('profile');
               }}
-              className="text-indigo-400 hover:text-indigo-300 transition flex items-center space-x-1.5 font-medium"
-            >
-              <Brain className="w-3.5 h-3.5" />
-              <span>Bilan & Conseils Coach</span>
-            </button>
-
-            <button
-              onClick={() => {
-                setProfileInitialSection('connections');
-                setIsProfileOpen(true);
+              onOpenGarminSync={() => {
+                setIsStartupImportPrompt(false);
+                setIsGarminSyncOpen(true);
               }}
-              className="text-cyan-400 hover:text-cyan-300 transition flex items-center space-x-1.5 font-medium"
-            >
-              <Cloud className="w-3.5 h-3.5" />
-              <span>Sync Cloud (iPhone ↔ PC)</span>
-            </button>
+              onOpenCoachAnalysis={() => {
+                setActiveTab('bilan');
+              }}
+              onSwapWorkouts={handleSwapWorkouts}
+              onAddWorkoutToDay={handleAddWorkoutToDay}
+              onDeleteWorkout={handleDeleteWorkout}
+              onShiftPlanStartDate={handleShiftPlanStartDate}
+            />
+          )}
 
-            <button
-              onClick={() => setIsWhatsNewOpen(true)}
-              className="text-amber-400 hover:text-amber-300 transition flex items-center space-x-1.5 font-medium"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Nouveautés & Versions (v1.3)</span>
-            </button>
-          </div>
-        </div>
-      </footer>
+          {activeTab === 'bilan' && (
+            <BilanView
+              plan={plan}
+              profile={profile}
+              currentWeekIndex={currentWeekIndex}
+              onSelectWeek={(weekIdx) => {
+                setCurrentWeekIndex(weekIdx);
+                setActiveTab('home');
+              }}
+              onSelectWorkout={(wo) => setSelectedWorkout(wo)}
+              onAddSuggestedWorkoutToCurrentWeek={(dayOfWeek, tpl) =>
+                handleAddWorkoutToDay(dayOfWeek, tpl)
+              }
+            />
+          )}
+
+          {activeTab === 'stats' && (
+            <StatsView
+              plan={plan}
+              profile={profile}
+              currentWeekIndex={currentWeekIndex}
+              onSelectWeek={(weekIdx) => {
+                setCurrentWeekIndex(weekIdx);
+                setActiveTab('home');
+              }}
+            />
+          )}
+
+          {activeTab === 'profile' && (
+            <ProfileSettings
+              isOpen={true}
+              embedded={true}
+              onClose={() => setActiveTab('home')}
+              profile={profile}
+              plan={plan}
+              currentWeekIndex={currentWeekIndex}
+              initialSection={profileInitialSection}
+              onSaveProfile={handleSaveProfile}
+              onRestoreCloudSnapshot={handleRestoreCloudSnapshot}
+              onOpenOnboarding={() => setIsOnboardingOpen(true)}
+            />
+          )}
+        </main>
+      </div>
 
       {/* Modals */}
       <WorkoutModal
@@ -840,8 +824,9 @@ export const App: React.FC = () => {
         onApplySyncedActivities={handleApplySyncedActivities}
         onMarkWorkoutsPushedToWatch={handleMarkWorkoutsPushedToWatch}
         onOpenProfileConnections={() => {
+          setIsGarminSyncOpen(false);
           setProfileInitialSection('connections');
-          setIsProfileOpen(true);
+          setActiveTab('profile');
         }}
         onRestoreCloudSnapshot={handleRestoreCloudSnapshot}
       />
@@ -860,8 +845,9 @@ export const App: React.FC = () => {
           handleAddWorkoutToDay(dayOfWeek, tpl)
         }
         onOpenProfileSettings={() => {
+          setIsCoachAnalysisOpen(false);
           setProfileInitialSection('physio');
-          setIsProfileOpen(true);
+          setActiveTab('profile');
         }}
       />
 
@@ -870,17 +856,6 @@ export const App: React.FC = () => {
         onClose={() => setIsOnboardingOpen(false)}
         currentProfile={profile}
         onSaveProfile={handleSaveProfile}
-      />
-
-      <ProfileSettings
-        isOpen={isProfileOpen}
-        onClose={() => setIsProfileOpen(false)}
-        profile={profile}
-        plan={plan}
-        currentWeekIndex={currentWeekIndex}
-        initialSection={profileInitialSection}
-        onSaveProfile={handleSaveProfile}
-        onRestoreCloudSnapshot={handleRestoreCloudSnapshot}
       />
 
       <WeeklyScheduleModal

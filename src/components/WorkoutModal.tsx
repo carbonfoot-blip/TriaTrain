@@ -331,33 +331,47 @@ export const WorkoutModal: React.FC<WorkoutModalProps> = ({
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md overflow-y-auto">
-      <div className="relative w-full max-w-2xl bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden my-8">
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/75 backdrop-blur-md"
+      onClick={onClose}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-2xl bg-[#131A26] border-t sm:border border-[#222D3E] rounded-t-[24px] sm:rounded-[20px] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col pb-[env(safe-area-inset-bottom)] animate-sheet-up"
+      >
+        {/* Mobile Drag Handle */}
+        <div className="pt-2.5 pb-1 bg-[#131A26] flex justify-center sm:hidden shrink-0">
+          <div className="w-10 h-1 bg-[#222D3E] rounded-full" />
+        </div>
+
         {/* Top Header */}
-        <div className={`p-6 bg-gradient-to-r ${colors.bg} border-b border-slate-800`}>
-          <div className="flex items-start justify-between">
-            <div className="space-y-1.5">
+        <div className={`p-4 sm:p-6 bg-gradient-to-r ${colors.bg} border-b border-[#222D3E] shrink-0`}>
+          <div className="flex items-start justify-between gap-2">
+            <div className="space-y-1.5 min-w-0">
               <div className="flex items-center flex-wrap gap-2">
-                <span className="text-2xl">{colors.icon}</span>
+                <span className="text-xl sm:text-2xl">{colors.icon}</span>
                 <span
                   className={`text-xs uppercase font-bold tracking-wider px-2 py-0.5 rounded-md border ${colors.badgeBg}`}
                 >
                   {colors.name}
                 </span>
-                <span className="text-xs font-mono text-slate-400">
-                  Semaine {workout.weekNumber} • Jour {workout.dayOfWeek}
+                <span className="text-xs font-mono text-[#94A3B8] tabular-nums">
+                  S{workout.weekNumber} • J{workout.dayOfWeek}
                 </span>
                 {workout.pushedToWatchAt && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-500/40">
-                    📲 Programmée sur la montre
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#06B6D4]/15 text-[#06B6D4] border border-[#06B6D4]/30">
+                    📲 Sur la montre
                   </span>
                 )}
               </div>
-              <h2 className="text-xl font-bold text-white tracking-tight">{workout.title}</h2>
+              <h2 className="text-lg sm:text-xl font-extrabold text-[#F8FAFC] tracking-tight">
+                {workout.title}
+              </h2>
             </div>
             <button
               onClick={onClose}
-              className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition"
+              aria-label="Fermer"
+              className="w-10 h-10 rounded-xl bg-[#0E1420]/90 border border-[#222D3E] text-[#94A3B8] hover:text-[#F8FAFC] flex items-center justify-center shrink-0 transition"
             >
               <X className="w-5 h-5" />
             </button>
@@ -365,30 +379,30 @@ export const WorkoutModal: React.FC<WorkoutModalProps> = ({
 
           {/* Quick Metrics Pills */}
           <div className="grid grid-cols-4 gap-2 mt-4">
-            <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-col items-center">
-              <span className="text-[10px] text-slate-400 flex items-center space-x-1">
+            <div className="p-2.5 rounded-xl bg-[#0E1420]/90 border border-[#222D3E] flex flex-col items-center tabular-nums">
+              <span className="text-[10px] text-[#94A3B8] flex items-center space-x-1">
                 <Clock className="w-3 h-3" />
                 <span>Durée</span>
               </span>
-              <span className="text-sm font-bold text-white font-mono mt-0.5">
+              <span className="text-sm font-bold text-[#F8FAFC] font-mono mt-0.5">
                 {workout.durationMinutes} min
               </span>
             </div>
 
-            <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-col items-center">
-              <span className="text-[10px] text-slate-400 flex items-center space-x-1">
+            <div className="p-2.5 rounded-xl bg-[#0E1420]/90 border border-[#222D3E] flex flex-col items-center tabular-nums">
+              <span className="text-[10px] text-[#94A3B8] flex items-center space-x-1">
                 <MapPin className="w-3 h-3" />
                 <span>Distance</span>
               </span>
-              <span className="text-sm font-bold text-white font-mono mt-0.5">
+              <span className="text-sm font-bold text-[#F8FAFC] font-mono mt-0.5">
                 {workout.sport === 'swim'
                   ? `${workout.distanceMeters} m`
                   : `${(workout.distanceMeters / 1000).toFixed(1)} km`}
               </span>
             </div>
 
-            <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-col items-center">
-              <span className="text-[10px] text-slate-400 flex items-center space-x-1">
+            <div className="p-2.5 rounded-xl bg-[#0E1420]/90 border border-[#222D3E] flex flex-col items-center tabular-nums">
+              <span className="text-[10px] text-[#94A3B8] flex items-center space-x-1">
                 <Gauge className="w-3 h-3" />
                 <span>Zone</span>
               </span>
@@ -397,26 +411,26 @@ export const WorkoutModal: React.FC<WorkoutModalProps> = ({
               </span>
             </div>
 
-            <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-col items-center">
-              <span className="text-[10px] text-slate-400 flex items-center space-x-1">
+            <div className="p-2.5 rounded-xl bg-[#0E1420]/90 border border-[#222D3E] flex flex-col items-center tabular-nums">
+              <span className="text-[10px] text-[#94A3B8] flex items-center space-x-1">
                 <Flame className="w-3 h-3" />
                 <span>Intensité</span>
               </span>
-              <span className="text-sm font-bold text-amber-400 font-mono mt-0.5">
+              <span className="text-sm font-bold text-[#FF7A1A] font-mono mt-0.5">
                 {workout.intensityRpe}/10
               </span>
             </div>
           </div>
 
           {/* Action Tabs Switcher: Détails / Sur la Montre (Drills) / Changer / Modifier */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4 pt-3 border-t border-slate-800/80">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4 pt-3 border-t border-[#222D3E]">
             <button
               type="button"
               onClick={() => setActiveTab('details')}
-              className={`py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center space-x-1.5 ${
+              className={`min-h-[40px] py-2 px-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1.5 ${
                 activeTab === 'details'
-                  ? 'bg-slate-800 text-cyan-300 border border-cyan-500/40 shadow-sm'
-                  : 'bg-slate-900/60 text-slate-400 hover:bg-slate-800 hover:text-white'
+                  ? 'bg-[#F97316] text-[#0B0F17] shadow-sm'
+                  : 'bg-[#0E1420] text-[#94A3B8] hover:text-[#F8FAFC] border border-[#222D3E]'
               }`}
             >
               <Activity className="w-3.5 h-3.5" />

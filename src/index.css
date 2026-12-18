@@ -3,61 +3,137 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    background-color: #0B0F17;
+    color: #F8FAFC;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
-    @apply bg-slate-950 text-slate-100 font-sans;
-    background-image: 
-      radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.08) 0px, transparent 50%),
-      radial-gradient(at 100% 0%, rgba(245, 158, 11, 0.06) 0px, transparent 50%),
-      radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.08) 0px, transparent 50%);
+    @apply bg-[#0B0F17] text-[#F8FAFC] font-sans overflow-x-hidden;
+    background-image:
+      radial-gradient(circle at 12% 0%, rgba(249, 115, 22, 0.06) 0px, transparent 42%),
+      radial-gradient(circle at 88% 8%, rgba(6, 182, 212, 0.05) 0px, transparent 42%);
     background-attachment: fixed;
   }
 }
 
-/* Custom glassmorphism utilities */
-.glass-panel {
-  background: rgba(15, 23, 42, 0.75);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+@layer components {
+  .tt-card {
+    background-color: #131A26;
+    border: 1px solid #222D3E;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
+  }
+
+  .tt-card-interactive {
+    background-color: #131A26;
+    border: 1px solid #222D3E;
+    border-radius: 20px;
+    transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .tt-card-interactive:hover {
+    background-color: #172030;
+    border-color: #30405A;
+  }
+
+  .tt-surface-inner {
+    background-color: #0E1420;
+    border: 1px solid #1E293B;
+    border-radius: 14px;
+  }
+
+  .tt-touch {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }
 
-.glass-panel-hover {
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
-.glass-panel-hover:hover {
-  background: rgba(30, 41, 59, 0.85);
-  border-color: rgba(255, 255, 255, 0.16);
-  transform: translateY(-2px);
+
+/* Custom glassmorphism utilities kept for backward compatibility */
+.glass-panel {
+  background: rgba(19, 26, 38, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid #222D3E;
 }
 
 .glass-card {
-  background: rgba(30, 41, 59, 0.5);
+  background: rgba(19, 26, 38, 0.72);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid #222D3E;
+}
+
+/* Safe area helpers for iPhone Safari / PWA */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.bottom-nav-glass {
+  background: rgba(11, 15, 23, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(34, 45, 62, 0.9);
+}
+
+/* Smooth animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* Custom scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.6);
+  background: #0B0F17;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(51, 65, 85, 0.8);
-  border-radius: 4px;
+  background: #222D3E;
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 1);
+  background: #334155;
 }
 
-/* Pulse badge animation */
-@keyframes subtle-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.85; transform: scale(1.02); }
+/* Hide horizontal scrollbar on pill carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
-
-.animate-subtle {
-  animation: subtle-pulse 3s infinite ease-in-out;
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
